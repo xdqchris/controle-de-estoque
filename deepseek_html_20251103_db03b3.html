@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Estoque - App</title>
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="Sistema de gerenciamento de estoque para técnicos">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a6fd8;
+            --accent: #764ba2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        .app-container {
+            max-width: 100%;
+            min-height: 100vh;
+            background: var(--white);
+            border-radius: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        .login-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .app-logo {
+            font-size: 4rem;
+            margin-bottom: 10px;
+        }
+
+        .app-title {
+            color: var(--gray-900);
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .app-subtitle {
+            color: var(--gray-500);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: var(--white);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .version {
+            color: var(--white);
+            margin-top: 30px;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        /* Main App Screens */
+        .app-screen {
+            display: none;
+            min-height: 100vh;
+            background: var(--gray-50);
+        }
+
+        .app-screen.active {
+            display: block;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: var(--white);
+            padding: 60px 20px 20px 20px;
+            position: relative;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info h1 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .user-info p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: var(--white);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Navigation */
+        .app-nav {
+            background: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            background: var(--gray-100);
+            border-radius: 25px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Content */
+        .app-content {
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        /* Dashboard */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .action-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: var(--white);
+            padding: 25px 15px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .action-card:active {
+            transform: scale(0.95);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .action-label {
+            font-weight: 600;
+        }
+
+        /* Forms */
+        .form-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--gray-900);
+        }
+
+        /* Movimentação */
+        .mov-type-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mov-type-btn {
+            padding: 15px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            background: var(--white);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mov-type-btn.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Listas */
+        .item-list {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .list-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-info h3 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .item-info p {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+
+        .item-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 10px;
+            border-top: 1px solid var(--gray-200);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--gray-500);
+            font-size: 0.8rem;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        /* Admin Styles */
+        .admin-actions {
+            display: grid;
+            gap: 15px;
+        }
+
+        .admin-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .admin-card:active {
+            transform: scale(0.98);
+        }
+
+        .admin-card h3 {
+            margin-bottom: 10px;
+            color: var(--gray-900);
+        }
+
+        .admin-card p {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--white);
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 1001;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            max-width: 90%;
+        }
+
+        .notification.show {
+            display: flex;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1002;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid var(--white);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification System -->
+    <div id="notification" class="notification">
+        <span id="notificationIcon">ℹ️</span>
+        <span id="notificationMessage"></span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading" class="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="app-logo">📦</div>
+            <h1 class="app-title">Sistema de Estoque</h1>
+            <p class="app-subtitle">Controle de equipamentos</p>
+            
+            <div class="input-group">
+                <label class="input-label">Matrícula</label>
+                <input type="text" id="loginMatricula" class="input-field" placeholder="Sua matrícula" required>
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">Senha</label>
+                <input type="password" id="loginSenha" class="input-field" placeholder="Sua senha" required>
+            </div>
+            
+            <button class="btn btn-primary" onclick="login()">Entrar no Sistema</button>
+        </div>
+        
+        <div class="version">v2.0 - App PWA</div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appScreen" class="app-screen">
+        <!-- Header -->
+        <div class="app-header">
+            <div class="header-content">
+                <div class="user-info">
+                    <h1 id="userName">Carregando...</h1>
+                    <p id="userRole">Técnico</p>
+                </div>
+                <button class="logout-btn" onclick="logout()">Sair</button>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="app-nav">
+            <button class="nav-btn active" onclick="showScreen('dashboard')">Dashboard</button>
+            <button class="nav-btn" onclick="showScreen('movimentacao')">Movimentação</button>
+            <button class="nav-btn" onclick="showScreen('historico')">Histórico</button>
+            <button class="nav-btn" onclick="showScreen('admin')" id="adminNav" style="display: none;">Admin</button>
+        </div>
+
+        <!-- Content -->
+        <div class="app-content">
+            <!-- Dashboard Screen -->
+            <div id="dashboardScreen" class="app-screen-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value" id="totalEquipamentos">0</div>
+                        <div class="stat-label">Equipamentos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-value" id="hojeMovimentacoes">0</div>
+                        <div class="stat-label">Hoje</div>
+                    </div>
+                </div>
+
+                <div class="actions-grid">
+                    <div class="action-card" onclick="showScreen('movimentacao')">
+                        <div class="action-icon">📤</div>
+                        <div class="action-label">Retirar Equipamento</div>
+                    </div>
+                    <div class="action-card" onclick="iniciarDevolucao()">
+                        <div class="action-icon">📥</div>
+                        <div class="action-label">Devolver Equipamento</div>
+                    </div>
+                    <div class="action-card" onclick="showScreen('historico')">
+                        <div class="action-icon">📋</div>
+                        <div class="action-label">Meu Histórico</div>
+                    </div>
+                    <div class="action-card" onclick="abrirSistemaWeb()">
+                        <div class="action-icon">🌐</div>
+                        <div class="action-label">Sistema Web</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movimentação Screen -->
+            <div id="movimentacaoScreen" class="app-screen-content">
+                <div class="form-card">
+                    <h2 class="form-title">Registrar Movimentação</h2>
+                    
+                    <div class="mov-type-buttons">
+                        <div class="mov-type-btn active" id="btnRetirada" onclick="setMovimentacaoTipo('retirada')">
+                            📤 Retirada
+                        </div>
+                        <div class="mov-type-btn" id="btnDevolucao" onclick="setMovimentacaoTipo('devolucao')">
+                            📥 Devolução
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">ID do Equipamento</label>
+                        <input type="text" id="equipamentoId" class="input-field" placeholder="Ex: EQ001" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Nome do Equipamento</label>
+                        <input type="text" id="equipamentoNome" class="input-field" placeholder="Ex: Notebook Dell" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Quantidade</label>
+                        <input type="number" id="equipamentoQuantidade" class="input-field" value="1" min="1" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Observações</label>
+                        <textarea id="equipamentoObs" class="input-field" placeholder="Observações (opcional)" rows="3"></textarea>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="registrarMovimentacao()">Registrar Movimentação</button>
+                </div>
+            </div>
+
+            <!-- Histórico Screen -->
+            <div id="historicoScreen" class="app-screen-content">
+                <div class="form-card">
+                    <h2 class="form-title">Meu Histórico</h2>
+                    <div id="historicoList" class="item-list">
+                        <div class="list-item">
+                            <div class="item-info">
+                                <h3>Carregando histórico...</h3>
+                                <p>Buscando suas movimentações</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Screen -->
+            <div id="adminScreen" class="app-screen-content">
+                <div class="admin-actions">
+                    <div class="admin-card" onclick="gerenciarUsuarios()">
+                        <h3>👥 Gerenciar Usuários</h3>
+                        <p>Adicionar, editar ou remover usuários do sistema</p>
+                    </div>
+                    
+                    <div class="admin-card" onclick="verRelatorios()">
+                        <h3>📊 Relatórios Completos</h3>
+                        <p>Acessar relatórios detalhados do sistema</p>
+                    </div>
+                    
+                    <div class="admin-card" onclick="abrirSistemaWeb()">
+                        <h3>🌐 Sistema Web Admin</h3>
+                        <p>Acessar a versão web completa para administração</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <a class="nav-item active" onclick="showScreen('dashboard')">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="nav-item" onclick="showScreen('movimentacao')">
+                <span class="nav-icon">🔄</span>
+                <span>Movimentação</span>
+            </a>
+            <a class="nav-item" onclick="showScreen('historico')">
+                <span class="nav-icon">📋</span>
+                <span>Histórico</span>
+            </a>
+            <a class="nav-item" id="bottomAdmin" style="display: none;" onclick="showScreen('admin')">
+                <span class="nav-icon">👑</span>
+                <span>Admin</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de Estado
+        const state = {
+            currentUser: null,
+            movimentacoes: [],
+            equipamentos: [],
+            currentTipoMovimentacao: 'retirada'
+        };
+
+        // Sistema de Login
+        function login() {
+            const matricula = document.getElementById('loginMatricula').value;
+            const senha = document.getElementById('loginSenha').value;
+
+            if (!matricula || !senha) {
+                showNotification('Preencha matrícula e senha', 'error');
+                return;
+            }
+
+            showLoading(true);
+
+            // Simulação de login - substituir por API real
+            setTimeout(() => {
+                let user = null;
+                
+                if (matricula === 'admin' && senha === 'admin123') {
+                    user = {
+                        id: '1',
+                        nome: 'Administrador',
+                        matricula: 'admin',
+                        role: 'admin',
+                        email: 'admin@empresa.com'
+                    };
+                } else if (matricula === '12345' && senha === 'tec123') {
+                    user = {
+                        id: '2',
+                        nome: 'João Técnico',
+                        matricula: '12345',
+                        role: 'user',
+                        email: 'tecnico@empresa.com'
+                    };
+                } else {
+                    // Usuário genérico para demonstração
+                    user = {
+                        id: '3',
+                        nome: `Técnico ${matricula}`,
+                        matricula: matricula,
+                        role: 'user',
+                        email: `${matricula}@empresa.com`
+                    };
+                }
+
+                if (user) {
+                    state.currentUser = user;
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    showApp();
+                    showNotification(`Bem-vindo, ${user.nome}!`, 'success');
+                } else {
+                    showNotification('Matrícula ou senha inválidos', 'error');
+                }
+                
+                showLoading(false);
+            }, 1500);
+        }
+
+        function logout() {
+            state.currentUser = null;
+            localStorage.removeItem('currentUser');
+            showLogin();
+            showNotification('Logout realizado com sucesso', 'success');
+        }
+
+        // Navegação
+        function showScreen(screenName) {
+            // Esconder todas as telas
+            document.querySelectorAll('.app-screen-content').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Mostrar tela selecionada
+            document.getElementById(screenName + 'Screen').classList.add('active');
+            
+            // Atualizar navegação
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            
+            // Atualizar conteúdo específico da tela
+            if (screenName === 'dashboard') {
+                updateDashboard();
+            } else if (screenName === 'historico') {
+                loadHistorico();
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('appScreen').classList.remove('active');
+        }
+
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appScreen').classList.add('active');
+            
+            // Atualizar informações do usuário
+            if (state.currentUser) {
+                document.getElementById('userName').textContent = state.currentUser.nome;
+                document.getElementById('userRole').textContent = 
+                    state.currentUser.role === 'admin' ? 'Administrador' : 'Técnico';
+                
+                // Mostrar/ocultar funcionalidades de admin
+                const isAdmin = state.currentUser.role === 'admin';
+                document.getElementById('adminNav').style.display = isAdmin ? 'block' : 'none';
+                document.getElementById('bottomAdmin').style.display = isAdmin ? 'flex' : 'none';
+            }
+            
+            updateDashboard();
+        }
+
+        // Movimentação
+        function setMovimentacaoTipo(tipo) {
+            state.currentTipoMovimentacao = tipo;
+            
+            document.getElementById('btnRetirada').classList.toggle('active', tipo === 'retirada');
+            document.getElementById('btnDevolucao').classList.toggle('active', tipo === 'devolucao');
+        }
+
+        function iniciarDevolucao() {
+            showScreen('movimentacao');
+            setMovimentacaoTipo('devolucao');
+        }
+
+        function registrarMovimentacao() {
+            const equipamentoId = document.getElementById('equipamentoId').value;
+            const equipamentoNome = document.getElementById('equipamentoNome').value;
+            const quantidade = document.getElementById('equipamentoQuantidade').value;
+            const observacoes = document.getElementById('equipamentoObs').value;
+
+            if (!equipamentoId || !equipamentoNome || !quantidade) {
+                showNotification('Preencha todos os campos obrigatórios', 'error');
+                return;
+            }
+
+            const movimentacao = {
+                id: Date.now().toString(),
+                equipamentoId: equipamentoId.toUpperCase(),
+                equipamentoNome,
+                tipo: state.currentTipoMovimentacao,
+                quantidade: parseInt(quantidade),
+                observacoes,
+                tecnico: state.currentUser.nome,
+                matricula: state.currentUser.matricula,
+                dataHora: new Date().toLocaleString('pt-BR'),
+                timestamp: Date.now()
+            };
+
+            showLoading(true);
+
+            // Simular envio para API
+            setTimeout(() => {
+                // Salvar no localStorage
+                const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes') || '[]');
+                movimentacoes.push(movimentacao);
+                localStorage.setItem('movimentacoes', JSON.stringify(movimentacoes));
+
+                // Atualizar estado
+                state.movimentacoes = movimentacoes;
+
+                showNotification(
+                    `${state.currentTipoMovimentacao === 'retirada' ? 'Retirada' : 'Devolução'} registrada com sucesso!`,
+                    'success'
+                );
+
+                // Limpar formulário
+                document.getElementById('equipamentoId').value = '';
+                document.getElementById('equipamentoNome').value = '';
+                document.getElementById('equipamentoQuantidade').value = '1';
+                document.getElementById('equipamentoObs').value = '';
+
+                showLoading(false);
+                updateDashboard();
+            }, 1000);
+        }
+
+        // Dashboard
+        function updateDashboard() {
+            const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes') || '[]');
+            const hoje = new Date().toDateString();
+            
+            const movimentacoesHoje = movimentacoes.filter(mov => {
+                return new Date(mov.timestamp).toDateString() === hoje;
+            }).length;
+
+            document.getElementById('totalEquipamentos').textContent = 
+                Math.floor(Math.random() * 50) + 20; // Simulado
+            document.getElementById('hojeMovimentacoes').textContent = movimentacoesHoje;
+        }
+
+        // Histórico
+        function loadHistorico() {
+            const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes') || '[]');
+            const userMovimentacoes = movimentacoes.filter(mov => 
+                mov.matricula === state.currentUser.matricula
+            ).reverse();
+
+            const historicoList = document.getElementById('historicoList');
+            
+            if (userMovimentacoes.length === 0) {
+                historicoList.innerHTML = `
+                    <div class="list-item">
+                        <div class="item-info">
+                            <h3>Nenhuma movimentação encontrada</h3>
+                            <p>Suas movimentações aparecerão aqui</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            historicoList.innerHTML = userMovimentacoes.map(mov => `
+                <div class="list-item">
+                    <div class="item-info">
+                        <h3>${mov.equipamentoId} - ${mov.equipamentoNome}</h3>
+                        <p>${mov.dataHora} • ${mov.quantidade} un.</p>
+                        <small>${mov.observacoes || 'Sem observações'}</small>
+                    </div>
+                    <div class="item-badge ${mov.tipo === 'retirada' ? 'badge-warning' : 'badge-success'}">
+                        ${mov.tipo === 'retirada' ? '📤 Retirada' : '📥 Devolução'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Admin Functions
+        function gerenciarUsuarios() {
+            showNotification('Redirecionando para gerenciamento de usuários...', 'success');
+            // Em uma implementação real, isso abriria uma tela específica ou o sistema web
+            setTimeout(() => abrirSistemaWeb(), 1000);
+        }
+
+        function verRelatorios() {
+            showNotification('Abrindo relatórios...', 'success');
+            // Em uma implementação real, isso abriria os relatórios
+            setTimeout(() => abrirSistemaWeb(), 1000);
+        }
+
+        function abrirSistemaWeb() {
+            showNotification('Abrindo sistema web completo...', 'success');
+            // Em uma implementação real, isso abriria o sistema web em uma nova aba
+            window.open('https://seusistema.com', '_blank');
+        }
+
+        // UI Utilities
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            const messageEl = document.getElementById('notificationMessage');
+            const iconEl = document.getElementById('notificationIcon');
+            
+            messageEl.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            // Ícones diferentes para cada tipo
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            iconEl.textContent = icons[type] || icons.info;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        function showLoading(show) {
+            document.getElementById('loading').classList.toggle('show', show);
+        }
+
+        // PWA Installation
+        function installPWA() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => console.log('SW registered'))
+                    .catch(error => console.log('SW registration failed'));
+            }
+        }
+
+        // Initialize App
+        function init() {
+            // Verificar se usuário já está logado
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                state.currentUser = JSON.parse(savedUser);
+                showApp();
+            } else {
+                showLogin();
+            }
+
+            // Carregar dados salvos
+            state.movimentacoes = JSON.parse(localStorage.getItem('movimentacoes') || '[]');
+            
+            // Configurar PWA
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js')
+                        .then(registration => {
+                            console.log('SW registered: ', registration);
+                        })
+                        .catch(registrationError => {
+                            console.log('SW registration failed: ', registrationError);
+                        });
+                });
+            }
+
+            // Prevenir zoom duplo-tap em inputs no iOS
+            document.addEventListener('touchstart', function(e) {
+                if (e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(e) {
+                const now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    e.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+        }
+
+        // Inicializar quando a página carregar
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Service Worker para PWA (inline para simplicidade)
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                self.addEventListener('install', event => {
+                    console.log('Service Worker installing...');
+                });
+
+                self.addEventListener('fetch', event => {
+                    // Podemos adicionar cache strategies aqui se necessário
+                });
+            `;
+            
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swUrl);
+        }
+    </script>
+
+    <script>
+        // Manifest para PWA
+        const manifest = {
+            "name": "Sistema de Estoque",
+            "short_name": "EstoqueApp",
+            "description": "Sistema de gerenciamento de estoque para técnicos",
+            "start_url": "/",
+            "display": "standalone",
+            "background_color": "#667eea",
+            "theme_color": "#667eea",
+            "orientation": "portrait",
+            "icons": [
+                {
+                    "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>",
+                    "sizes": "192x192",
+                    "type": "image/svg+xml"
+                }
+            ]
+        };
+
+        // Adicionar manifest dinamicamente
+        const manifestEl = document.createElement('link');
+        manifestEl.rel = 'manifest';
+        manifestEl.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+        document.head.appendChild(manifestEl);
+    </script>
+</body>
+</html>
